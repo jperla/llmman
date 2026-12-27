@@ -1296,6 +1296,10 @@ fn builtin_auth(id: &str) -> crate::authscheme::Auth {
             headers: vec![("X-Pplx-Integration".into(), "llmman".into())],
             ..Auth::default()
         },
+        "trustedrouter" => Auth {
+            headers: vec![("X-Title".into(), "llmman".into())],
+            ..Auth::default()
+        },
         _ => Auth::default(),
     }
 }
@@ -3168,6 +3172,28 @@ mod tests {
                 "{id}"
             );
         }
+    }
+
+    #[test]
+    fn trustedrouter_requests_name_llmman_and_openrouter_ones_do_not() {
+        let catalog = catalog_from(
+            r#"{"trustedrouter": {"id": "trustedrouter", "name": "TrustedRouter",
+                "api": "https://api.trustedrouter.com/v1", "npm": "@ai-sdk/openai-compatible",
+                "env": ["TRUSTEDROUTER_API_KEY"], "models": {"openai/gpt-6-luna": {}}},
+            "openrouter": {"id": "openrouter", "name": "OpenRouter",
+                "api": "https://openrouter.ai/api/v1", "npm": "@openrouter/ai-sdk-provider",
+                "env": ["OPENROUTER_API_KEY"], "models": {"openai/gpt-6-luna": {}}}}"#,
+        );
+        let provider = catalog.get("trustedrouter").expect("routable");
+        assert_eq!(provider.base_url, "https://api.trustedrouter.com/v1");
+        assert_eq!(provider.key_env.as_deref(), Some("TRUSTEDROUTER_API_KEY"));
+        assert_eq!(provider.wire, Wire::OpenAi);
+        assert_eq!(
+            provider.auth.headers,
+            vec![("X-Title".to_string(), "llmman".to_string())]
+        );
+        let openrouter = catalog.get("openrouter").expect("routable");
+        assert!(openrouter.auth.headers.is_empty());
     }
 
     #[test]

@@ -336,8 +336,8 @@ Unlike `wire`, `api_key_env` and `name`, these may be set without a
 `base_url`: they adjust the catalog provider, they do not define one.
 
 The catalog's `perplexity` and `perplexity-agent` send
-`X-Pplx-Integration: llmman` by default, where `headers` may go; setting
-that header replaces it.
+`X-Pplx-Integration: llmman` by default, and `trustedrouter` sends
+`X-Title: llmman`, where `headers` may go; setting that header replaces it.
 
 ### Cloud credential chains
 
